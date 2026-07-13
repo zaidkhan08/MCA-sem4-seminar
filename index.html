@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Healing Software Systems — MCA Seminar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght=0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght=400;500;600;700&family=JetBrains+Mono:wght=400;700&family=Libre+Baskerville:ital,wght=0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0f172a;--navy-deep:#0b0f19;--navy-card:#161f30;
+  --teal:#00bfa5;--teal-dim:rgba(0,191,165,0.15);
+  --badge-navy:#1b3b6f;--slate:#475569;--slate-lt:#94a3b8;
+  --light:#f4f6fc;--white:#ffffff;--border:#e2e8f0;
+  --red:#ef4444;--amber:#f59e0b;--green:#22c55e;--purple:#8b5cf6;
+}
+body{background:#060814;display:flex;align-items:center;justify-content:center;min-height:100vh;width:100vw;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden}
+#deck-viewport{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#pres{width:1280px;height:720px;background:var(--white);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);transform-origin:center center;box-shadow:0 35px 80px rgba(0,0,0,.9);border-radius:12px;overflow:hidden;flex-shrink:0}
+.slide{display:none;width:1280px;height:720px;position:absolute;top:0;left:0;padding:46px 76px 80px 76px;flex-direction:column;overflow:hidden}
+.slide.active{display:flex}
+
+/* Reusable accents */
+.bar{position:absolute;left:0;top:0;width:11px;height:100%;background:var(--teal)}
+.circle-tr{position:absolute;right:-100px;top:-100px;width:580px;height:580px;border-radius:50%;border:1px solid rgba(0,191,165,.22);pointer-events:none}
+.circle-tr2{position:absolute;right:-50px;top:-50px;width:420px;height:420px;border-radius:50%;border:1px solid rgba(0,191,165,.12);pointer-events:none}
+.blob-bl{position:absolute;left:-140px;bottom:-140px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(27,59,111,.25) 0%,transparent 70%);pointer-events:none}
+
+/* Headings */
+.stitle{font-family:'Space Grotesk',sans-serif;font-size:36px;color:var(--navy);font-weight:700;line-height:1.2}
+.ssub{font-size:15px;color:var(--slate);margin-top:5px}
+.slide-header{margin-bottom:18px}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:0}
+
+/* Footer */
+.foot{height:32px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:8px;margin-top:auto}
+.foot.dk{border-top-color:rgba(255,255,255,.1)}
+.brand{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--slate)}
+.brand.lt{color:var(--slate-lt)}
+
+/* Cards */
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.03);transition:transform 0.2s, box-shadow 0.2s;}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,0.06)}
+.card.tl{border-top:4px solid var(--teal)}
+.card.nv{border-top:4px solid var(--badge-navy)}
+.card.rd{border-top:4px solid var(--red)}
+.card h3{font-family:'Space Grotesk',sans-serif;font-size:16px;color:var(--navy);margin-bottom:7px;font-weight:700}
+.card p{font-size:13px;color:var(--slate);line-height:1.55}
+
+/* Grid helpers */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px}
+.split{display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;height:100%;align-items:center}
+
+/* Badge */
+.badge{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--white);font-size:15px;flex-shrink:0}
+.bg-teal{background:var(--teal)}.bg-navy{background:var(--badge-navy)}
+.bg-red{background:var(--red)}.bg-amber{background:var(--amber)}.bg-green{background:var(--green)}.bg-purple{background:var(--purple)}
+
+/* Overview card */
+.ov-card{display:flex;align-items:center;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px 15px;gap:13px;box-shadow:0 2px 6px rgba(0,0,0,.02);transition:border-color .2s}
+.ov-card:hover{border-color:var(--teal)}
+.ov-card h3{font-size:14px;color:var(--navy);font-weight:700;line-height:1.2}
+.ov-card p{font-size:11.5px;color:var(--slate);margin-top:2px;line-height:1.3}
+
+/* Quote slide */
+.quote-block{text-align:center;width:88%;margin:0 auto 28px;position:relative}
+.quote-block h3{font-size:30px;font-style:italic;font-weight:400;color:var(--white);line-height:1.45}
+.quote-block h3 span{color:var(--teal);font-weight:600}
+.qmark{font-size:80px;color:var(--teal);font-family:'Space Grotesk',sans-serif;line-height:0;opacity:.3}
+.qline{width:180px;height:3px;background:var(--teal);margin:22px auto 12px}
+
+/* Developed container */
+.dev-box{background:var(--navy-card);border:2px solid var(--teal);border-radius:12px;padding:18px 26px}
+.dev-title{font-family:'Space Grotesk',sans-serif;font-size:18px;color:var(--teal);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.dev-item{display:flex;align-items:flex-start;gap:13px;font-size:14px;color:#d1d5db;line-height:1.45;margin-bottom:10px}
+.dev-item:last-child{margin-bottom:0}
+.dev-item .em{font-size:18px;flex-shrink:0;margin-top:1px}
+
+/* MAPE boxes */
+.mape-box{border-radius:12px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.mape-letter{font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;line-height:1;margin-bottom:6px}
+.mape-box h3{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;margin-bottom:8px}
+.mape-box p{font-size:12.5px;line-height:1.5}
+
+/* Newspaper */
+.newsbox{background:#f9f7f1;border:1px solid #c4c4c4;padding:22px 26px;box-shadow:10px 10px 0 rgba(0,0,0,.32);font-family:'Libre Baskerville',serif;color:#1a1a1a;transform:rotate(-1.2deg);border-radius:2px}
+.news-hd{border-bottom:2px solid #000;padding-bottom:5px;margin-bottom:12px;display:flex;justify-content:space-between}
+.news-tag{background:#000;color:#fff;padding:3px 7px;font-size:9px;font-weight:700;display:inline-block;margin-bottom:8px;letter-spacing:.5px}
+.news-headline{font-size:24px;font-weight:700;line-height:1.15;margin-bottom:12px}
+.news-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:10.5px;line-height:1.6;text-align:justify;color:#2b2b2b}
+.news-drop{font-size:34px;float:left;line-height:.8;padding-right:7px;font-weight:700;color:#000}
+
+/* Incident stat card */
+.stat-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 18px}
+.stat-num{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--red);line-height:1}
+.stat-label{font-size:12px;color:var(--slate-lt);margin-top:3px}
+
+/* Timeline */
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--teal);opacity:.4}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-item:last-child{margin-bottom:0}
+.tl-dot{position:absolute;left:-20px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--teal);border:2px solid var(--light)}
+.tl-year{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;color:var(--teal);margin-bottom:2px}
+.tl-title{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.tl-desc{font-size:12px;color:var(--slate);line-height:1.4}
+
+/* Comparison table */
+.comp-table{width:100%;border-collapse:collapse;background:var(--white);border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.comp-table th{background:#f1f5f9;color:var(--navy);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;padding:12px 18px;text-align:left;border-bottom:2px solid var(--border)}
+.comp-table td{padding:10px 18px;font-size:13px;border-bottom:1px solid var(--border);color:var(--slate);vertical-align:top}
+.comp-table tr:last-child td{border-bottom:none}
+.comp-table tr:nth-child(even) td{background:#fafbfc}
+
+/* Future chip */
+.fchip{display:flex;align-items:flex-start;gap:11px;background:var(--navy-card);border:1px solid rgba(0,191,165,.2);border-radius:10px;padding:13px 15px}
+.fchip .em{font-size:22px;flex-shrink:0;margin-top:1px}
+.fchip h4{font-family:'Space Grotesk',sans-serif;font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:3px}
+.fchip p{font-size:12px;color:var(--slate-lt);line-height:1.4}
+
+/* Conclusion bullet */
+.cbullet{display:flex;align-items:flex-start;gap:12px;margin-bottom:11px}
+.cbullet .num{width:26px;height:26px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;color:var(--navy);flex-shrink:0}
+.cbullet p{font-size:14px;color:var(--slate-lt);line-height:1.45;padding-top:3px}
+.cbullet p strong{color:var(--white)}
+
+/* Controls */
+#ctrl{position:absolute;bottom:22px;right:76px;display:flex;align-items:center;gap:12px;z-index:99}
+.cbtn{background:var(--navy);color:var(--white);border:none;padding:7px 14px;border-radius:4px;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;transition:background .2s}
+.cbtn:hover:not(:disabled){background:var(--teal);color:var(--navy)}
+.cbtn:disabled{background:#cbd5e1;color:#94a3b8;cursor:not-allowed}
+.ccount{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--slate);background:#e2e8f0;padding:7px 12px;border-radius:4px;min-width:88px;text-align:center}
+
+/* Interactive video & image frame aesthetics */
+.media-frame{background:var(--navy-card);border:3px solid var(--teal);border-radius:12px;overflow:hidden;box-shadow:0 12px 36px rgba(0,191,165,0.15);position:relative;width:100%;height:330px;display:flex;align-items:center;justify-content:center}
+.media-frame video, .media-frame img{width:100%;height:100%;object-fit:cover}
+.media-badge{position:absolute;top:12px;left:12px;background:rgba(15,23,42,0.85);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:6px 12px;border-radius:6px;border:1px solid var(--teal);z-index:5;display:flex;align-items:center;gap:6px}
+
+/* Narrative step boxes */
+.story-step{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:11px 14px;display:flex;gap:12px;align-items:flex-start}
+.story-badge{background:var(--navy);color:var(--teal);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.story-text h4{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.story-text p{font-size:11.5px;color:var(--slate);line-height:1.4}
+
+/* Highlight quote inside light slides */
+.hq{background:var(--white);padding:18px 22px;border-left:5px solid var(--teal);border-radius:4px;margin-bottom:22px;box-shadow:0 2px 6px rgba(0,0,0,.02)}
+.hq p{font-size:19px;font-weight:600;color:var(--navy);line-height:1.5;font-style:italic}
+</style>
+</head>
+<body>
+<div id="deck-viewport">
+<div id="pres">
+
+<!-- ══════════════════════════════════════
+  SLIDE 1 — TITLE
+══════════════════════════════════════ -->
+<div class="slide active" id="s1" style="background:var(--navy);justify-content:space-between;padding-bottom:46px">
+  <div class="circle-tr"></div><div class="circle-tr2"></div><div class="blob-bl"></div>
+  <div style="margin-top:42px;position:relative;z-index:10">
+    <span style="background:var(--teal);color:var(--navy);border-radius:50px;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;letter-spacing:1.5px;padding:9px 22px;text-transform:uppercase;display:inline-block;margin-bottom:32px">MCA Seminar Presentation — 4th Semester</span>
+    <h1 style="color:var(--white);font-family:'Space Grotesk',sans-serif;font-size:70px;line-height:1.08;font-weight:700;margin-bottom:10px">Self-Healing<br><span style="color:var(--teal)">Software Systems</span></h1>
+    <p style="color:var(--slate-lt);font-size:22px;font-style:italic;font-weight:300;margin-top:22px">How Software Detects, Diagnoses and Repairs Itself — Automatically</p>
+    <div style="display:flex;gap:28px;margin-top:40px;align-items:center">
+      <div>
+        <p style="color:var(--white);font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700">Zaid Khan</p>
+        <p style="color:var(--slate-lt);font-size:14px;margin-top:3px">Master of Computer Applications</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot dk" style="position:relative;z-index:10">
+    <span class="brand lt">Autonomic Computing &bull; MAPE-K Framework</span>
+    <span class="brand lt">Fault Tolerance &bull; AI-Powered Healing</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 2 — OVERVIEW
+══════════════════════════════════════ -->
+<div class="slide" id="s2" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">Presentation Overview</h2>
+    <p class="ssub">Everything we will cover in this seminar — slide by slide</p>
+  </div>
+  <div class="body" style="justify-content:flex-start;gap:0;margin-top:6px">
+    <div class="g2">
+      <div class="ov-card"><div class="badge bg-teal">01</div><div><h3>Why Was It Developed?</h3><p>Downtime crisis, scaling challenges, and human errors</p></div></div>
+      <div class="ov-card"><div class="badge bg-navy">07</div><div><h3>How It Works — MAPE-K Loop</h3><p>Monitor → Analyze → Plan → Execute cycles</p></div></div>
+      <div class="ov-card"><div class="badge bg-teal">02</div><div><h3>Case Study — Knight Capital</h3><p>Video Analysis: $440M collapse in 45 minutes</p></div></div>
+      <div class="ov-card"><div class="badge bg-navy">08</div><div><h3>Key Resilience Patterns (Pt. 1)</h3><p>Isolation, Redundancy, Failover & Rollbacks</p></div></div>
+      <div class="ov-card"><div class="badge bg-teal">03</div><div><h3>Case Study — Therac-25</h3><p>Fatal Concurrency race conditions & overflow bugs</p></div></div>
+      <div class="ov-card"><div class="badge bg-navy">09</div><div><h3>Key Resilience Patterns (Pt. 2)</h3><p>Circuit Breakers, Scaling & Hybrid models</p></div></div>
+      <div class="ov-card"><div class="badge bg-teal">04</div><div><h3>The Inventor — Paul Horn & IBM</h3><p>Harvard 2001, Autonomic computing model</p></div></div>
+      <div class="ov-card"><div class="badge bg-navy">10</div><div><h3>Where It Is Used</h3><p>Healthcare, Cloud, Banking, Telecom</p></div></div>
+      <div class="ov-card"><div class="badge bg-teal">05</div><div><h3>What is Self-Healing Software?</h3><p>Formal definitions and key academic taxonomy</p></div></div>
+      <div class="ov-card"><div class="badge bg-navy">11</div><div><h3>Autonomic Maturity Levels</h3><p>IBM's 5 stages of self-management scaling</p></div></div>
+      <div class="ov-card"><div class="badge bg-teal">06</div><div><h3>Advantages & Critiques</h3><p>MTTR gains, wrong decisions & blind spots</p></div></div>
+      <div class="ov-card"><div class="badge bg-navy">12</div><div><h3>Future Scope & AI</h3><p>AI/AIOps evolution & autonomous patching</p></div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">Seminar Roadmap</span><span class="brand">Slide 2 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 3 — QUOTE + WHY DEVELOPED
+══════════════════════════════════════ -->
+<div class="slide" id="s3" style="background:var(--light);justify-content:space-between;padding-bottom:46px">
+  <div class="bar"></div>
+  <div class="body" style="justify-content:center;margin:0;position:relative;z-index:10">
+    <div class="quote-block">
+      <span class="qmark" style="position:absolute;left:-8px;top:-28px;color:var(--teal)">"</span>
+      <h3 style="color:var(--navy)">If there were no disease,<br><span style="color:var(--teal)">there would be no need to develop medicine.</span></h3>
+      <span class="qmark" style="position:absolute;right:-8px;bottom:-28px;color:var(--teal)">"</span>
+      <div class="qline" style="background:var(--teal)"></div>
+      <p style="color:var(--slate);font-size:17px;font-style:italic">— The Foundation of Self-Healing Software</p>
+    </div>
+    <div class="dev-box">
+      <h4 class="dev-title"><i class="fa-solid fa-circle-question"></i> Why Was Self-Healing Software Developed?</h4>
+      <div class="dev-item"><span class="em">💸</span><p><strong style="color:var(--white)">Every minute of downtime costs companies crores</strong> — Amazon loses ~₹1.8 Crore per minute when servers go down</p></div>
+      <div class="dev-item"><span class="em">🧠</span><p><strong style="color:var(--white)">Modern software has thousands of services</strong> — no human can monitor all of them 24×7 without errors</p></div>
+      <div class="dev-item"><span class="em">⏰</span><p><strong style="color:var(--white)">Human engineers take hours to debug</strong> — systems need to recover in seconds to stay competitive</p></div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">The "Why" — Motivation</span><span class="brand">Slide 3 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 4 — CASE STUDY 1 (Knight Capital Video Slide)
+══════════════════════════════════════ -->
+<div class="slide" id="s4" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">Visual Case Study — Knight Capital Disaster</h2>
+    <p class="ssub">AI Visual Reconstruction: How a single deployment failure destroyed $440M in 45 minutes</p>
+  </div>
+  <div class="body" style="margin-top:4px">
+    <div class="split" style="grid-template-columns: 1.15fr 0.85fr; gap: 24px;">
+      <!-- Interactive Video Player Container -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="media-frame">
+          <div class="media-badge">
+            <i class="fa-solid fa-triangle-exclamation" style="color: var(--red); animation: pulse 1s infinite;"></i>
+            AI Simulation Visuals
+          </div>
+          <video id="demoVideo" preload="auto" muted playsinline loop webkit-playsinline>
+            <source src="https://sunglassesstudio.in/wp-content/uploads/2026/07/knight.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        
+        <!-- Safe Recovery Box -->
+        <div style="background:rgba(0,191,165,0.06); border:1px dashed var(--teal); border-radius:10px; padding:12px 18px; border-left:5px solid var(--teal)">
+          <h4 style="font-family:'Space Grotesk',sans-serif; font-size:13.5px; color:var(--navy); font-weight:700; margin-bottom:4px;">
+            🛡️ How Self-Healing Would Have Saved Them
+          </h4>
+          <p style="font-size:12px; color:var(--slate); line-height:1.45;">
+            An autonomous **Circuit Breaker** or rate-limiting sentinel would have detected the anomalies (40 trades/sec), isolated Server #8, and auto-rolled back the deployment in under **45 milliseconds**, saving $440 Million.
+          </p>
+        </div>
+      </div>
+
+      <!-- Historical Context Breakdown -->
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="background:var(--white); border:1px solid var(--border); border-radius:10px; padding:12px 16px; border-left:5px solid var(--red)">
+          <h3 style="font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--red); margin-bottom:4px; font-weight:700;">
+            ⚠️ The 2012 Knight Capital Group Crash
+          </h3>
+          <p style="font-size:12.5px; color:var(--slate); line-height:1.45;">
+            A manual update failed to deploy the new SMARS code to 1 of their 8 production servers. The dormant, un-configured 9-year-old "Power Peg" algorithm on that server was triggered, running completely unchecked.
+          </p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="story-step">
+            <div class="story-badge" style="background:rgba(239, 68, 68, 0.1); color:var(--red);">1</div>
+            <div class="story-text">
+              <h4>The Catalyst (Manual Deployment Error)</h4>
+              <p>Engineers manually updated 7 of 8 servers. Server #8 was left unpatched, causing the repurposed flags to trigger the dormant algorithm.</p>
+            </div>
+          </div>
+          <div class="story-step">
+            <div class="story-badge" style="background:rgba(239, 68, 68, 0.1); color:var(--red);">2</div>
+            <div class="story-text">
+              <h4>The Rogue Action (Rapid Trade Flood)</h4>
+              <p>The system ran at **40 trades per second** without buying thresholds or circuit limits, driving up debt rapidly in a loop of massive financial loss.</p>
+            </div>
+          </div>
+          <div class="story-step">
+            <div class="story-badge" style="background:rgba(239, 68, 68, 0.1); color:var(--red);">3</div>
+            <div class="story-text">
+              <h4>The Fatal Human Panic</h4>
+              <p>Panicking engineers manually removed the new code from the *working* 7 servers, causing the rogue traffic to spread globally. It went bankrupt in 45 minutes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">Visual Case Study — Part 1</span><span class="brand">Slide 4 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 5 — CASE STUDY 2 (Therac-25 Medical Slide)
+══════════════════════════════════════ -->
+<div class="slide" id="s5" style="background:var(--light)">
+  <div class="bar" style="background:var(--red)"></div>
+  <div class="slide-header">
+    <h2 class="stitle">Visual Case Study — Therac-25 Tragedy</h2>
+    <p class="ssub">Medical Radiation Disaster: The deadliest software concurrency bug in history (1985-1987)</p>
+  </div>
+  <div class="body" style="margin-top:4px">
+    <div class="split" style="grid-template-columns: 1.15fr 0.85fr; gap: 24px;">
+      <!-- Image frame container -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="media-frame">
+          <div class="media-badge" style="border-color:var(--red); color:var(--red);">
+            <i class="fa-solid fa-circle-radiation" style="animation: spin 3s linear infinite;"></i>
+            Therac-25 machine
+          </div>
+          <img src="https://sunglassesstudio.in/wp-content/uploads/2026/07/the.jpg" alt="Therac-25 Machine Architecture" onerror="this.src='https://placehold.co/600x400/161f30/00bfa5?text=Therac-25+Radiation+Machine'">
+        </div>
+        
+        <!-- Closed-loop Safety Intervention Panel -->
+        <div style="background:rgba(34,197,94,0.06); border:1px dashed var(--green); border-radius:10px; padding:12px 18px; border-left:5px solid var(--green)">
+          <h4 style="font-family:'Space Grotesk',sans-serif; font-size:13.5px; color:var(--navy); font-weight:700; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+            🛡️ How Closed-Loop Self-Healing Saves Lives
+          </h4>
+          <p style="font-size:12px; color:var(--slate); line-height:1.45;">
+            An autonomous **Closed-Loop Diagnostic** framework would have compared active sensor states with hardware feedback. The mismatch between target selection and magnet power would have frozen the machine in **0.1 milliseconds**, protecting patients.
+          </p>
+        </div>
+      </div>
+
+      <!-- Root Cause Analysis Breakdown -->
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="background:var(--white); border:1px solid var(--border); border-radius:10px; padding:12px 16px; border-left:5px solid var(--amber)">
+          <h3 style="font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--navy); margin-bottom:4px; font-weight:700;">
+            ⚡ The Deadly Software-Only Security Model
+          </h3>
+          <p style="font-size:12.5px; color:var(--slate); line-height:1.45;">
+            The Therac-25 relied entirely on software safety loops, discarding the physical hardware interlocks used in predecessor models. This created highly volatile race conditions that went completely unmonitored.
+          </p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="story-step">
+            <div class="story-badge" style="background:rgba(239, 68, 68, 0.1); color:var(--red);">1</div>
+            <div class="story-text">
+              <h4>The Concurrency Race Condition</h4>
+              <p>When quick-typing operators changed the beam mode from X-ray to electron in under 8 seconds, the physical target positioning missed the command, firing raw high-energy beams directly into patients.</p>
+            </div>
+          </div>
+          <div class="story-step">
+            <div class="story-badge" style="background:rgba(239, 68, 68, 0.1); color:var(--red);">2</div>
+            <div class="story-text">
+              <h4>The Cryptic "Malfunction 54" Bypass</h4>
+              <p>Cryptic errors appeared without descriptions. Because the interface did not support self-diagnosis or locks, operators clicked bypass commands repeatedly, administering 100x toxic overdoses.</p>
+            </div>
+          </div>
+          <div class="story-step">
+            <div class="story-badge" style="background:rgba(239, 68, 68, 0.1); color:var(--red);">3</div>
+            <div class="story-text">
+              <h4>Arithmetic Counter Overflow</h4>
+              <p>A single-byte variable tracked target status. When it rolled over past 255 back to exactly 0, the software incorrectly assumed the hardware safeguards were aligned, allowing the beam to fire unshielded.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">Visual Case Study — Part 2</span><span class="brand">Slide 5 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 6 — PAUL HORN / INVENTOR
+══════════════════════════════════════ -->
+<div class="slide" id="s6" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">The Inventor — Paul Horn & IBM (2001)</h2>
+    <p class="ssub">Autonomic Computing Keynote — Harvard University, October 2001</p>
+  </div>
+  <div class="body" style="margin-top:12px">
+    <div class="split" style="grid-template-columns: 0.8fr 1.2fr; gap: 48px; align-items: center;">
+      <!-- Left Side: Simple uncropped photo with clean caption -->
+      <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;">
+        <img src="https://sunglassesstudio.in/wp-content/uploads/2026/07/Paul-horn.jpg" 
+             style="max-width:100%; max-height:340px; border-radius:8px; border:1px solid var(--border); object-fit:contain; box-shadow:0 10px 25px rgba(0,0,0,0.06);" 
+             alt="Dr. Paul Horn"
+             onerror="this.src='https://placehold.co/400x400/161f30/00bfa5?text=Dr.+Paul+Horn'">
+        <div style="text-align:center;">
+          <p style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; color:var(--navy);">Dr. Paul Horn</p>
+          <p style="font-size:13px; color:var(--slate);">Senior VP of IBM Research (2001)</p>
+        </div>
+      </div>
+
+      <!-- Right Side: Clean, quotes from speech -->
+      <div style="display:flex; flex-direction:column; justify-content:center; gap:22px;">
+        <div style="border-left:4px solid var(--teal); padding-left:18px;">
+          <h3 style="font-family:'Space Grotesk',sans-serif; font-size:16px; color:var(--navy); font-weight:700; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px;">The Grand Challenge</h3>
+          <p style="font-size:14.5px; color:var(--slate); line-height:1.55; font-style:italic;">
+            "More than any other I/T problem, this one — if it remains unsolved — will actually prevent us from moving to the next era of computing... <strong>The obstacle is complexity.</strong>"
+          </p>
+        </div>
+        
+        <div style="border-left:4px solid var(--teal); padding-left:18px;">
+          <h3 style="font-family:'Space Grotesk',sans-serif; font-size:16px; color:var(--navy); font-weight:700; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px;">The Biological Metaphor</h3>
+          <p style="font-size:14.5px; color:var(--slate); line-height:1.55; font-style:italic;">
+            "We find inspiration in the human body... the autonomic nervous system says to you, 'Don't think about it — I've got it covered.' That is precisely how we need to build computing systems."
+          </p>
+        </div>
+
+        <div style="border-left:4px solid var(--teal); padding-left:18px;">
+          <h3 style="font-family:'Space Grotesk',sans-serif; font-size:16px; color:var(--navy); font-weight:700; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px;">The Looming IT Crisis</h3>
+          <p style="font-size:14.5px; color:var(--slate); line-height:1.55; font-style:italic;">
+            "At current rates of expansion, there will not be enough skilled I/T people to keep the world's computing systems running."
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">History & Origin</span><span class="brand">Slide 6 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 7 — WHAT IS SELF-HEALING (SIMPLIFIED)
+══════════════════════════════════════ -->
+<div class="slide" id="s7" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">What is Self-Healing Software?</h2>
+    <p class="ssub">In simple terms: It is software that fixes its own problems automatically</p>
+  </div>
+  <div class="body" style="justify-content:flex-start; margin-top:10px;">
+    <div class="split" style="grid-template-columns: 1fr 1.15fr; gap: 32px; align-items: stretch; height: 100%;">
+      
+      <!-- Left Column: Simple Definition & 4 Pillars -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <!-- Easy Definition Card -->
+        <div style="background:var(--white); border-left:5px solid var(--teal); border-radius:10px; padding:18px 20px; box-shadow:0 4px 15px rgba(0,0,0,0.02);">
+          <p style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:700; color:var(--teal); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Easy Definition</p>
+          <p style="font-size:15px; color:var(--navy); line-height:1.5;">
+            "A system that constantly **checks its own health**, detects when something goes wrong, and **fixes the problem immediately** without any human help."
+          </p>
+        </div>
+
+        <!-- The 4 Simple Pillars Grid -->
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <p style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:700; color:var(--slate); text-transform:uppercase; letter-spacing:1px; margin-left:2px;">The 4 IBM Pillars (SELF-*)</p>
+          
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div style="background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px; box-shadow:0 2px 6px rgba(0,0,0,0.01);">
+              <h4 style="font-family:'Space Grotesk',sans-serif; font-size:13.5px; color:var(--navy); font-weight:700; margin-bottom:3px; display:flex; align-items:center; gap:6px;">
+                <span style="color:var(--teal)">⚙️</span> Self-Configure
+              </h4>
+              <p style="font-size:11.5px; color:var(--slate); line-height:1.4;">Automatically updates its own settings when changes happen.</p>
+            </div>
+
+            <div style="background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px; box-shadow:0 2px 6px rgba(0,0,0,0.01);">
+              <h4 style="font-family:'Space Grotesk',sans-serif; font-size:13.5px; color:var(--navy); font-weight:700; margin-bottom:3px; display:flex; align-items:center; gap:6px;">
+                <span style="color:var(--red)">🩹</span> Self-Heal
+              </h4>
+              <p style="font-size:11.5px; color:var(--slate); line-height:1.4;">Automatically finds, blocks, and repairs software bugs.</p>
+            </div>
+
+            <div style="background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px; box-shadow:0 2px 6px rgba(0,0,0,0.01);">
+              <h4 style="font-family:'Space Grotesk',sans-serif; font-size:13.5px; color:var(--navy); font-weight:700; margin-bottom:3px; display:flex; align-items:center; gap:6px;">
+                <span style="color:var(--amber)">⚡</span> Self-Optimize
+              </h4>
+              <p style="font-size:11.5px; color:var(--slate); line-height:1.4;">Automatically tunes itself to run faster and save resources.</p>
+            </div>
+
+            <div style="background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px; box-shadow:0 2px 6px rgba(0,0,0,0.01);">
+              <h4 style="font-family:'Space Grotesk',sans-serif; font-size:13.5px; color:var(--navy); font-weight:700; margin-bottom:3px; display:flex; align-items:center; gap:6px;">
+                <span style="color:var(--purple)">🛡️</span> Self-Protect
+              </h4>
+              <p style="font-size:11.5px; color:var(--slate); line-height:1.4;">Automatically blocks hackers and stops security attacks.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Simple 3-Step Process -->
+      <div style="display:flex; flex-direction:column; gap:12px; background:var(--white); border:1px solid var(--border); border-radius:12px; padding:20px 24px; box-shadow:0 4px 20px rgba(0,0,0,0.02);">
+        <p style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:700; color:var(--badge-navy); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">The 3 Basic Steps of Recovery</p>
+        
+        <!-- Step 1 -->
+        <div style="display:flex; gap:16px; align-items:flex-start; position:relative; padding-bottom:12px;">
+          <div style="position:absolute; left:16px; top:36px; bottom:0; width:2px; background:var(--teal); opacity:0.3; z-index:1;"></div>
+          <div style="width:34px; height:34px; border-radius:50%; background:rgba(0,191,165,0.1); border:2px solid var(--teal); display:flex; align-items:center; justify-content:center; flex-shrink:0; z-index:2; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--teal); font-size:14px;">1</div>
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <h4 style="font-family:'Space Grotesk',sans-serif; font-size:15px; color:var(--navy); font-weight:700;">Step 1: Detect (Find the Problem)</h4>
+            <p style="font-size:13px; color:var(--slate); line-height:1.45;">
+              The system continuously checks health signs like CPU usage, RAM levels, and network errors. It knows immediately if something starts failing.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div style="display:flex; gap:16px; align-items:flex-start; position:relative; padding-bottom:12px;">
+          <div style="position:absolute; left:16px; top:36px; bottom:0; width:2px; background:var(--teal); opacity:0.3; z-index:1;"></div>
+          <div style="width:34px; height:34px; border-radius:50%; background:rgba(27,59,111,0.1); border:2px solid var(--badge-navy); display:flex; align-items:center; justify-content:center; flex-shrink:0; z-index:2; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--badge-navy); font-size:14px;">2</div>
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <h4 style="font-family:'Space Grotesk',sans-serif; font-size:15px; color:var(--navy); font-weight:700;">Step 2: Diagnose (Understand Why)</h4>
+            <p style="font-size:13px; color:var(--slate); line-height:1.45;">
+              Instead of just showing a generic error, it looks at logs to find the *root cause*. It separates a simple heavy traffic load from an actual broken line of code.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div style="display:flex; gap:16px; align-items:flex-start;">
+          <div style="width:34px; height:34px; border-radius:50%; background:rgba(34,197,94,0.1); border:2px solid var(--green); display:flex; align-items:center; justify-content:center; flex-shrink:0; z-index:2; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--green); font-size:14px;">3</div>
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <h4 style="font-family:'Space Grotesk',sans-serif; font-size:15px; color:var(--navy); font-weight:700;">Step 3: Repair (Run the Fix)</h4>
+            <p style="font-size:13px; color:var(--slate); line-height:1.45;">
+              It automatically runs the correct solution in seconds. This could mean restarting a crashed service, rolling back a bad update, or turning on backup servers.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="foot"><span class="brand">Definition & 4 Pillars</span><span class="brand">Slide 7 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 8 — MAPE-K LOOP
+══════════════════════════════════════ -->
+<div class="slide" id="s8" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">How It Works — The MAPE-K Loop</h2>
+    <p class="ssub">The brain of every self-healing system. Runs in a continuous cycle — forever</p>
+  </div>
+  <div class="body" style="gap:16px;margin-top:4px">
+    <div class="g4">
+      <div class="mape-box" style="background:#EDE7F6;border:1px solid #9C27B0">
+        <div class="mape-letter" style="color:#6A1B9A">M</div>
+        <h3 style="color:#4A0072">Monitor</h3>
+        <p style="color:#6A1B9A">Collects CPU, memory, response time, errors in real time.<br><br><em style="color:#888">Like a doctor checking your pulse every second.</em></p>
+      </div>
+      <div class="mape-box" style="background:#E1F5EE;border:1px solid #0F6E56">
+        <div class="mape-letter" style="color:#085041">A</div>
+        <h3 style="color:#085041">Analyze</h3>
+        <p style="color:#0F6E56">Compares data to normal baseline. Finds the root cause of the problem.<br><br><em style="color:#888">Like reading test reports to find the disease.</em></p>
+      </div>
+      <div class="mape-box" style="background:#FFF3E0;border:1px solid #E65100">
+        <div class="mape-letter" style="color:#BF360C">P</div>
+        <h3 style="color:#BF360C">Plan</h3>
+        <p style="color:#E65100">Decides the fix — restart? Rollback? Add servers? Reroute traffic?<br><br><em style="color:#888">Like a doctor deciding which medicine and dose.</em></p>
+      </div>
+      <div class="mape-box" style="background:#FAECE7;border:1px solid #993C1D">
+        <div class="mape-letter" style="color:#712B13">E</div>
+        <h3 style="color:#712B13">Execute</h3>
+        <p style="color:#993C1D">Applies the fix automatically — no human needed. Restarts in seconds.<br><br><em style="color:#888">Like medicine actually healing the body.</em></p>
+      </div>
+    </div>
+    <div style="background:var(--navy);border-radius:8px;padding:14px 20px;display:flex;align-items:center;gap:16px">
+      <span style="font-size:24px">🗃️</span>
+      <div>
+        <p style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:var(--teal)">KNOWLEDGE BASE (K) — The Memory</p>
+        <p style="font-size:13px;color:var(--slate-lt);margin-top:3px">Stores every past problem and its solution. The more problems it sees, the smarter and gets at fixing them. AI/ML continuously improves it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">MAPE-K Architecture</span><span class="brand">Slide 8 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 9 — KEY TECHNIQUES (Part 1)
+══════════════════════════════════════ -->
+<div class="slide" id="s9" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">Key Concepts & Techniques (Part 1)</h2>
+    <p class="ssub">Simple, real-world explanations of how self-healing is built</p>
+  </div>
+  <div class="body" style="gap:14px;margin-top:4px">
+    <div class="g3" style="grid-template-columns:1fr 1fr 1fr;gap:14px">
+      <!-- Card 1: Isolation -->
+      <div class="card tl" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">🔒</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--red); background:rgba(239,68,68,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Prevent Damage]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">1. Isolation</h3>
+          <p style="font-size:12px; line-height:1.45;">If one small part of your software crashes, **lock it up** so it doesn't bring down the entire system.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> Ship watertight rooms—one leak won't sink the boat.
+        </p>
+      </div>
+
+      <!-- Card 2: Redundancy -->
+      <div class="card tl" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">📦</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--teal); background:rgba(0,191,165,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Safety Net]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">2. Redundancy</h3>
+          <p style="font-size:12px; line-height:1.45;">Always keep **extra copies** of servers, databases, and processes running in the background.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> Carrying a spare wheel in your car's boot.
+        </p>
+      </div>
+
+      <!-- Card 3: Failover -->
+      <div class="card tl" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">🔄</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--purple); background:rgba(139,92,246,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Auto Recovery]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">3. Failover</h3>
+          <p style="font-size:12px; line-height:1.45;">If your main server goes offline, the system **instantly switches** all users to the backup copy.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> Power generator starting instantly when light goes.
+        </p>
+      </div>
+
+      <!-- Card 4: Rollback -->
+      <div class="card nv" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">↩️</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--amber); background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Undo Button]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">4. Rollback</h3>
+          <p style="font-size:12px; line-height:1.45;">If a new update has bugs, the system **automatically goes back** to the last working version.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> Uninstalling a broken app update automatically.
+        </p>
+      </div>
+
+      <!-- Card 5: Load Balancing -->
+      <div class="card nv" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">⚖️</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--teal); background:rgba(0,191,165,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Share Load]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">5. Load Balancing</h3>
+          <p style="font-size:12px; line-height:1.45;">**Distribute traffic equally** across all servers so that no single server gets overwhelmed.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> Traffic cop directing cars to less busy toll booths.
+        </p>
+      </div>
+
+      <!-- Card 6: Health Checks -->
+      <div class="card nv" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">🩺</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--green); background:rgba(34,197,148,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Keep Pulse]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">6. Health Checks</h3>
+          <p style="font-size:12px; line-height:1.45;">System sends a **continuous "Are you okay?" signal** to every server. If one stays silent, it gets replaced.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> School teacher taking attendance every morning.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">Techniques — Part 1 of 2</span><span class="brand">Slide 9 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 10 — KEY TECHNIQUES (Part 2)
+══════════════════════════════════════ -->
+<div class="slide" id="s10" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">Key Concepts & Techniques (Part 2)</h2>
+    <p class="ssub">More powerful techniques that enable automatic recovery</p>
+  </div>
+  <div class="body" style="gap:14px;margin-top:4px">
+    <div class="g3" style="gap:14px">
+      <!-- Card 7: Auto-Scaling -->
+      <div class="card tl" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">📈</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--teal); background:rgba(0,191,165,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Dynamic Size]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">7. Auto-Scaling</h3>
+          <p style="font-size:12px; line-height:1.45;">**Adds extra servers** automatically when web traffic spikes, and shuts them down when it drops.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> Calling extra waiters to a restaurant only on busy festival days.
+        </p>
+      </div>
+
+      <!-- Card 8: Containerization -->
+      <div class="card tl" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">🐳</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--purple); background:rgba(139,92,246,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Isolated Box]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">8. Containerization</h3>
+          <p style="font-size:12px; line-height:1.45;">Runs application parts inside **secure, separate boxes** (containers) so one crash doesn't touch others.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> Separate food items in a bento box - one leaks, others stay dry.
+        </p>
+      </div>
+
+      <!-- Card 9: Circuit Breaker -->
+      <div class="card tl" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">⚡</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--red); background:rgba(239,68,68,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Prevent Collapse]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">9. Circuit Breaker</h3>
+          <p style="font-size:12px; line-height:1.45;">If a database or service keeps failing, **stops sending requests** temporarily to avoid burning out the whole system.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> A fuse that cuts the electricity when there is high voltage.
+        </p>
+      </div>
+    </div>
+
+    <div class="g3" style="gap:14px">
+      <!-- Card 10: Proactive Healing -->
+      <div class="card nv" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">🔮</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--amber); background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Predict & Prevent]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">10. Proactive Healing</h3>
+          <p style="font-size:12px; line-height:1.45;">AI analyzes current patterns and **fixes potential problems** *before* they actually crash the server.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> Checking the rain forecast and carrying an umbrella before leaving.
+        </p>
+      </div>
+
+      <!-- Card 11: Reactive Healing -->
+      <div class="card nv" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">🚑</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--red); background:rgba(239,68,68,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Respond Fast]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">11. Reactive Healing</h3>
+          <p style="font-size:12px; line-height:1.45;">Detects a software issue **after it happens** and instantly applies standard automatic patches.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> An ambulance rushing to save a patient after an accident.
+        </p>
+      </div>
+
+      <!-- Card 12: Hybrid Healing -->
+      <div class="card nv" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-height:175px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:22px;">🤝</span>
+            <span style="font-size:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--green); background:rgba(34,197,94,0.1); padding:3px 8px; border-radius:4px; text-transform:uppercase;">[Complete Shield]</span>
+          </div>
+          <h3 style="font-size:15px; margin-bottom:4px;">12. Hybrid Healing</h3>
+          <p style="font-size:12px; line-height:1.45;">Combines **both proactive & reactive** measures together for maximum system uptime.</p>
+        </div>
+        <p style="font-size:11.5px; font-style:italic; color:var(--badge-navy); border-top:1px dashed var(--border); padding-top:6px; margin-top:8px;">
+          <strong>Analogy:</strong> High-security bank with both CCTV guards and backup alarms.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">Techniques — Part 2 of 2</span><span class="brand">Slide 10 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 11 — WHERE IT IS USED
+══════════════════════════════════════ -->
+<div class="slide" id="s11" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">Where Is Self-Healing Software Used?</h2>
+    <p class="ssub">Real-world domains using this technology today</p>
+  </div>
+  <div class="body" style="margin-top:4px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:13px">
+      <div class="card" style="padding:16px;text-align:center;border-top:4px solid #1E88E5"><div style="font-size:26px;margin-bottom:8px">☁️</div><h3 style="font-size:14px;margin-bottom:5px">Cloud Computing</h3><p style="font-size:12px">AWS, Azure, Google Cloud auto-recover servers without any human help</p></div>
+      <div class="card" style="padding:16px;text-align:center;border-top:4px solid #43A047"><div style="font-size:26px;margin-bottom:8px">🏥</div><h3 style="font-size:14px;margin-bottom:5px">Healthcare</h3><p style="font-size:12px">Hospital patient monitoring systems must never go down — auto-recover instantly</p></div>
+      <div class="card" style="padding:16px;text-align:center;border-top:4px solid #F9A825"><div style="font-size:26px;margin-bottom:8px">🏦</div><h3 style="font-size:14px;margin-bottom:5px">Banking & Finance</h3><p style="font-size:12px">ATMs and payment systems auto-recover so money transfers never fail</p></div>
+      <div class="card" style="padding:16px;text-align:center;border-top:4px solid #E91E63"><div style="font-size:26px;margin-bottom:8px">🛒</div><h3 style="font-size:14px;margin-bottom:5px">E-Commerce</h3><p style="font-size:12px">Flipkart/Amazon auto-scale during Big Billion Day — no crashes</p></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:13px">
+      <div class="card" style="padding:16px;text-align:center;border-top:4px solid #7E57C2"><div style="font-size:26px;margin-bottom:8px">📡</div><h3 style="font-size:14px;margin-bottom:5px">Telecom / 5G</h3><p style="font-size:12px">Network failures auto-reroute to keep calls and internet running smoothly</p></div>
+      <div class="card" style="padding:16px;text-align:center;border-top:4px solid #00897B"><div style="font-size:26px;margin-bottom:8px">🔒</div><h3 style="font-size:14px;margin-bottom:5px">Cybersecurity</h3><p style="font-size:12px">Auto-detect attacks, isolate affected parts, prevent damage from spreading</p></div>
+      <div class="card" style="padding:16px;text-align:center;border-top:4px solid #FB8C00"><div style="font-size:26px;margin-bottom:8px">🚗</div><h3 style="font-size:14px;margin-bottom:5px">Autonomous Vehicles</h3><p style="font-size:12px">Self-driving car software must self-heal in milliseconds — life safety critical</p></div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">Real-World Domains</span><span class="brand">Slide 11 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 12 — IBM AUTONOMIC MATURITY MODEL
+══════════════════════════════════════ -->
+<div class="slide" id="s12" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">How Systems Grow Smarter — Autonomic Maturity</h2>
+    <p class="ssub">IBM's 5 levels of how software transitions from manual management to fully self-healing</p>
+  </div>
+  <div class="body" style="margin-top:4px">
+    <div class="split" style="grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: stretch;">
+      <!-- 5 Maturity Levels List -->
+      <div style="display:flex; flex-direction:column; gap:9px;">
+        
+        <!-- Level 1 -->
+        <div style="display:flex; gap:14px; background:var(--white); border:1px solid var(--border); border-radius:8px; padding:10px 14px; align-items:center;">
+          <div class="badge bg-red" style="width:30px; height:30px; font-size:13px; border-radius:50%">1</div>
+          <div style="flex:1">
+            <h4 style="font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--navy); font-weight:700">Level 1: Basic (100% Manual)</h4>
+            <p style="font-size:11.5px; color:var(--slate)">Engineers do everything. The system doesn't know anything about its own health.</p>
+          </div>
+          <div style="background:#FFEBEE; color:#C62828; font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px; font-family:'Space Grotesk',sans-serif">MANUAL</div>
+        </div>
+
+        <!-- Level 2 -->
+        <div style="display:flex; gap:14px; background:var(--white); border:1px solid var(--border); border-radius:8px; padding:10px 14px; align-items:center;">
+          <div class="badge bg-amber" style="width:30px; height:30px; font-size:13px; border-radius:50%">2</div>
+          <div style="flex:1">
+            <h4 style="font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--navy); font-weight:700">Level 2: Managed (Centralized Alerts)</h4>
+            <p style="font-size:11.5px; color:var(--slate)">Tools collect server health data, but humans still have to analyze and fix all errors.</p>
+          </div>
+          <div style="background:#FFF3E0; color:#EF6C00; font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px; font-family:'Space Grotesk',sans-serif">ALERTING</div>
+        </div>
+
+        <!-- Level 3 -->
+        <div style="display:flex; gap:14px; background:var(--white); border:1px solid var(--border); border-radius:8px; padding:10px 14px; align-items:center;">
+          <div class="badge bg-purple" style="width:30px; height:30px; font-size:13px; border-radius:50%">3</div>
+          <div style="flex:1">
+            <h4 style="font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--navy); font-weight:700">Level 3: Predictive (Early Warning)</h4>
+            <p style="font-size:11.5px; color:var(--slate)">The system looks at past trends and warns engineers *before* a failure actually happens.</p>
+          </div>
+          <div style="background:#F3E5F5; color:#6A1B9A; font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px; font-family:'Space Grotesk',sans-serif">ANALYZING</div>
+        </div>
+
+        <!-- Level 4 -->
+        <div style="display:flex; gap:14px; background:var(--white); border:1px solid var(--border); border-radius:8px; padding:10px 14px; align-items:center;">
+          <div class="badge bg-navy" style="width:30px; height:30px; font-size:13px; border-radius:50%">4</div>
+          <div style="flex:1">
+            <h4 style="font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--navy); font-weight:700">Level 4: Adaptive (Auto-Action)</h4>
+            <p style="font-size:11.5px; color:var(--slate)">The system fixes known issues automatically based on rules, under human supervision.</p>
+          </div>
+          <div style="background:#E1F5FE; color:#0277BD; font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px; font-family:'Space Grotesk',sans-serif">REPAIRING</div>
+        </div>
+
+        <!-- Level 5 -->
+        <div style="display:flex; gap:14px; background:var(--white); border:1px solid var(--border); border-radius:8px; padding:10px 14px; border-left:4px solid var(--teal); align-items:center;">
+          <div class="badge bg-teal" style="width:30px; height:30px; font-size:13px; border-radius:50%">5</div>
+          <div style="flex:1">
+            <h4 style="font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--navy); font-weight:700">Level 5: Autonomic (Fully Self-Healing)</h4>
+            <p style="font-size:11.5px; color:var(--slate)">The system runs itself completely. It heals, protects, and updates itself with zero human help.</p>
+          </div>
+          <div style="background:#E0F2F1; color:#00695C; font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px; font-family:'Space Grotesk',sans-serif">AUTONOMIC</div>
+        </div>
+
+      </div>
+
+      <!-- Real-World Medical Analogy Column -->
+      <div style="display:flex; flex-direction:column; gap:12px; background:var(--navy-card); border-radius:12px; padding:20px; box-shadow:0 8px 30px rgba(0,0,0,0.15)">
+        <h3 style="font-family:'Space Grotesk',sans-serif; font-size:16px; color:var(--teal); font-weight:700; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px">🩺 The Hospital Analogy</h3>
+        <p style="font-size:12.5px; color:#d1d5db; line-height:1.55; margin-bottom:12px">
+          To help your college seminar audience understand instantly, explain these levels like a patient's life support setup:
+        </p>
+
+        <div style="display:flex; flex-direction:column; gap:10px">
+          <div style="background:rgba(255,255,255,0.04); border-radius:6px; padding:8px 12px; font-size:12px; color:#cbd5e1; line-height:1.45">
+            <strong>🏥 Level 1:</strong> Doctor must walk to the bed and check the pulse manually every single hour.
+          </div>
+          <div style="background:rgba(255,255,255,0.04); border-radius:6px; padding:8px 12px; font-size:12px; color:#cbd5e1; line-height:1.45">
+            <strong>🩺 Level 2:</strong> A heart rate monitor is plugged in. It sounds an alarm if the pulse drops, but the doctor must run to fix it.
+          </div>
+          <div style="background:rgba(255,255,255,0.04); border-radius:6px; padding:8px 12px; font-size:12px; color:#cbd5e1; line-height:1.45">
+            <strong>🔮 Level 3:</strong> The monitor analyzes breathing trends and says, *"Patient might experience a drop in 15 minutes."*
+          </div>
+          <div style="background:rgba(255,255,255,0.04); border-radius:6px; padding:8px 12px; font-size:12px; color:#cbd5e1; line-height:1.45">
+            <strong>💊 Level 4:</strong> The setup automatically injects medicine when a drop occurs, notifying the doctor.
+          </div>
+          <div style="background:rgba(255,255,255,0.04); border-radius:6px; padding:8px 12px; font-size:12px; color:#cbd5e1; line-height:1.45; border-left:3px solid var(--teal)">
+            <strong>🤖 Level 5:</strong> A fully autonomous robotic system maintains the patient's vitals perfectly without requiring human hands.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">IBM Maturity Model</span><span class="brand">Slide 12 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 13 — ADVANTAGES
+══════════════════════════════════════ -->
+<div class="slide" id="s13" style="background:var(--light)">
+  <div class="bar"></div>
+  <div class="slide-header">
+    <h2 class="stitle">Advantages</h2>
+    <p class="ssub">Why self-healing systems are critical for modern software</p>
+  </div>
+  <div class="body" style="margin-top:4px">
+    <div class="g3" style="gap:14px;margin-bottom:14px">
+      <div class="card" style="padding:18px;border-top:4px solid var(--green)">
+        <div style="font-size:22px;margin-bottom:8px">⚡</div>
+        <h3>Near-Zero Downtime</h3>
+        <p>System fixes itself instantly. Users never see a crash. Services run 24×7 without interruption.</p>
+      </div>
+      <div class="card" style="padding:18px;border-top:4px solid var(--green)">
+        <div style="font-size:22px;margin-bottom:8px">💰</div>
+        <h3>Saves Huge Money</h3>
+        <p>Reduces need for large IT operations teams. Lowers operational cost by up to 40%.</p>
+      </div>
+      <div class="card" style="padding:18px;border-top:4px solid var(--green)">
+        <div style="font-size:22px;margin-bottom:8px">🚀</div>
+        <h3>Super Fast Recovery</h3>
+        <p>Humans take hours to debug. Self-healing recovers in seconds to minutes automatically.</p>
+      </div>
+    </div>
+    <div class="g3" style="gap:14px">
+      <div class="card" style="padding:18px;border-top:4px solid var(--green)">
+        <div style="font-size:22px;margin-bottom:8px">🧠</div>
+        <h3>Gets Smarter Over Time</h3>
+        <p>AI learns from every failure. The more problems it sees, the better and faster it fixes them.</p>
+      </div>
+      <div class="card" style="padding:18px;border-top:4px solid var(--green)">
+        <div style="font-size:22px;margin-bottom:8px">📈</div>
+        <h3>Handles Traffic Spikes</h3>
+        <p>Auto-scaling adds servers during peak time. Flipkart doesn't crash on Big Billion Day.</p>
+      </div>
+      <div class="card" style="padding:18px;border-top:4px solid var(--green)">
+        <div style="font-size:22px;margin-bottom:8px">🛡️</div>
+        <h3>Better Security</h3>
+        <p>Isolates attacked parts immediately. Stops cyber-damage from spreading across the whole system.</p>
+      </div>
+    </div>
+    <div style="background:var(--white);border:1px solid #C8E6C9;border-radius:8px;padding:11px 18px;margin-top:12px;display:flex;gap:32px;align-items:center">
+      <span style="font-size:13px;color:var(--slate)">✅ Reduces recovery time by <strong style="color:#2E7D32">65%</strong></span>
+      <span style="font-size:13px;color:var(--slate)">✅ <strong style="color:#2E7D32">73%</strong> of large enterprises adopting by 2026</span>
+      <span style="font-size:13px;color:var(--slate)">✅ Global market worth <strong style="color:#2E7D32">$25 Billion</strong></span>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">Advantages</span><span class="brand">Slide 13 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 14 — DISADVANTAGES
+══════════════════════════════════════ -->
+<div class="slide" id="s14" style="background:var(--light)">
+  <div class="bar" style="background:var(--red)"></div>
+  <div class="slide-header">
+    <h2 class="stitle">Disadvantages / Drawbacks</h2>
+    <p class="ssub">Important limitations to understand before adopting self-healing systems</p>
+  </div>
+  <div class="body" style="margin-top:4px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="card rd" style="padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:20px;flex-shrink:0;margin-top:1px">❌</span>
+        <div><h3 style="font-size:14px;color:#B71C1C;margin-bottom:4px">Wrong Decisions</h3><p style="font-size:12.5px">Sometimes fixes the wrong thing — creates a bigger problem. Like taking the wrong medicine for the wrong disease.</p></div>
+      </div>
+      <div class="card rd" style="padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:20px;flex-shrink:0;margin-top:1px">🔍</span>
+        <div><h3 style="font-size:14px;color:#B71C1C;margin-bottom:4px">Hard to Debug Later</h3><p style="font-size:12.5px">Auto-fix removes the evidence. Engineers can't find root cause. Like cleaning a crime scene before police arrive.</p></div>
+      </div>
+      <div class="card rd" style="padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:20px;flex-shrink:0;margin-top:1px">💸</span>
+        <div><h3 style="font-size:14px;color:#B71C1C;margin-bottom:4px">Very Expensive to Build</h3><p style="font-size:12.5px">Needs heavy AI tools, cloud infra, skilled developers. Small companies usually cannot afford it.</p></div>
+      </div>
+      <div class="card rd" style="padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:20px;flex-shrink:0;margin-top:1px">🔓</span>
+        <div><h3 style="font-size:14px;color:#B71C1C;margin-bottom:4px">Security Risk</h3><p style="font-size:12.5px">If a hacker understands your self-healing logic, they can trick it. The healer can become the weapon.</p></div>
+      </div>
+      <div class="card rd" style="padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:20px;flex-shrink:0;margin-top:1px">⚡</span>
+        <div><h3 style="font-size:14px;color:#B71C1C;margin-bottom:4px">Uses Extra Resources</h3><p style="font-size:12.5px">Monitoring & AI analysis runs 24×7 in the background — using extra CPU and memory continuously.</p></div>
+      </div>
+      <div class="card rd" style="padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:20px;flex-shrink:0;margin-top:1px">🏚️</span>
+        <div><h3 style="font-size:14px;color:#B71C1C;margin-bottom:4px">Old Systems Can't Use It</h3><p style="font-size:12.5px">Legacy software doesn't have the tools needed for self-healing. Upgrading them is a massive and costly task.</p></div>
+      </div>
+      <div class="card rd" style="padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:20px;flex-shrink:0;margin-top:1px">❓</span>
+        <div><h3 style="font-size:14px;color:#B71C1C;margin-bottom:4px">Is the Fix Correct?</h3><p style="font-size:12.5px">System heals and keeps running — but nobody verified the fix was truly right. Like a bone that healed wrongly.</p></div>
+      </div>
+      <div class="card rd" style="padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:20px;flex-shrink:0;margin-top:1px">⚖️</span>
+        <div><h3 style="font-size:14px;color:#B71C1C;margin-bottom:4px">Who Is Responsible?</h3><p style="font-size:12.5px">If AI makes a wrong automated decision causing loss — is it the developer? The company? The AI? No clear law yet.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand">Disadvantages</span><span class="brand">Slide 14 of 15</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SLIDE 15 — FUTURE SCOPE + CONCLUSION (SIMPLIFIED FUTURISTIC)
+══════════════════════════════════════ -->
+<div class="slide" id="s15" style="background:var(--navy);justify-content:space-between;padding-bottom:46px">
+  <div class="circle-tr"></div><div class="circle-tr2"></div><div class="blob-bl"></div>
+  <div style="position:relative;z-index:10;margin-top:16px">
+    <h2 class="stitle" style="color:var(--white)">Future Scope & Conclusion</h2>
+    <p class="ssub" style="color:var(--slate-lt)">Where self-healing software is headed — and key takeaways</p>
+  </div>
+  <div class="body" style="z-index:10;gap:14px;margin-top:8px">
+    <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:20px">
+      <!-- Left Column: Truly Futuristic but Simple Concepts -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          
+          <div class="fchip">
+            <span class="em">🤖</span>
+            <div>
+              <h4>AI Writes Its Own Patches</h4>
+              <p>Instead of humans fixing bugs, AI systems write the software fix and deploy it instantly in seconds.</p>
+            </div>
+          </div>
+
+          <div class="fchip">
+            <span class="em">🔮</span>
+            <div>
+              <h4>Predict Failures in Advance</h4>
+              <p>AI predicts a crash 30 minutes before it happens and silently restarts the system in the background.</p>
+            </div>
+          </div>
+
+          <div class="fchip">
+            <span class="em">🌐</span>
+            <div>
+              <h4>Self-Healing 5G & 6G Networks</h4>
+              <p>Telecom towers that detect hardware or signal breaks and route traffic dynamically to keep calls active.</p>
+            </div>
+          </div>
+
+          <div class="fchip">
+            <span class="em">🚗</span>
+            <div>
+              <h4>Self-Driving Car Safeguards</h4>
+              <p>Autonomous cars that detect on-road software freezes and heal themselves in milliseconds for safety.</p>
+            </div>
+          </div>
+
+          <div class="fchip">
+            <span class="em">🏥</span>
+            <div>
+              <h4>Autonomous Hospital Systems</h4>
+              <p>Healthcare monitoring tools that self-patch code and reboot backup sensors before doctors can notice.</p>
+            </div>
+          </div>
+
+          <div class="fchip">
+            <span class="em">🔐</span>
+            <div>
+              <h4>Auto Security Patching</h4>
+              <p>Systems that spot security vulnerability gaps and immediately patch themselves to keep hackers locked out.</p>
+            </div>
+          </div>
+
+        </div>
+        <div style="background:rgba(0,191,165,.12);border:1px solid rgba(0,191,165,.3);border-radius:8px;padding:11px 16px;display:flex;gap:28px;align-items:center">
+          <div style="text-align:center"><p style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--teal)">$25B</p><p style="font-size:11px;color:var(--slate-lt)">Market Size</p></div>
+          <div style="width:1px;height:32px;background:rgba(255,255,255,.15)"></div>
+          <div style="text-align:center"><p style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--teal)">30%/yr</p><p style="font-size:11px;color:var(--slate-lt)">Growth Rate</p></div>
+          <div style="width:1px;height:32px;background:rgba(255,255,255,.15)"></div>
+          <div style="text-align:center"><p style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--teal)">73%</p><p style="font-size:11px;color:var(--slate-lt)">Enterprise Adoption by 2026</p></div>
+        </div>
+      </div>
+      
+      <!-- Right Column: Final takeaways -->
+      <div style="display:flex;flex-direction:column;justify-content:space-between">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--teal);margin-bottom:10px">📋 Key Takeaways</h3>
+        <div class="cbullet"><div class="num">1</div><p><strong>Self-healing software</strong> detects, diagnoses and repairs itself automatically — no human needed</p></div>
+        <div class="cbullet"><div class="num">2</div><p><strong>Invented by Paul Horn, IBM</strong> in October 2001 at Harvard — inspired by the human nervous system</p></div>
+        <div class="cbullet"><div class="num">3</div><p><strong>MAPE-K Loop</strong> is the core — Monitor → Analyze → Plan → Execute + Knowledge Base</p></div>
+        <div class="cbullet"><div class="num">4</div><p><strong>9 key techniques:</strong> Isolation, Redundancy, Failover, Rollback, Load Balancing, Auto-Scaling & more</p></div>
+        <div class="cbullet"><div class="num">5</div><p><strong>Real incidents</strong> like CrowdStrike ($5.4B) prove this technology is critical today</p></div>
+        <div style="background:var(--teal);border-radius:8px;padding:12px 16px;margin-top:8px;text-align:center">
+          <p style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:var(--navy)">Thank You! 🙏</p>
+          <p style="font-size:12px;color:var(--navy);margin-top:3px;opacity:.8">Open for Questions</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot dk" style="position:relative;z-index:10"><span class="brand lt">Future Scope & Conclusion</span><span class="brand lt">Slide 15 of 15</span></div>
+</div>
+
+<!-- CONTROLS -->
+<div id="ctrl">
+  <button class="cbtn" id="pb" onclick="go(-1)"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+  <span class="ccount" id="sc">Slide 1 of 15</span>
+  <button class="cbtn" id="nb" onclick="go(1)">Next <i class="fa-solid fa-arrow-right"></i></button>
+</div>
+
+</div>
+</div>
+
+<script>
+function scale(){
+  const c=document.getElementById('pres');
+  const s=Math.min(window.innerWidth/1280,window.innerHeight/720)*0.96;
+  c.style.transform=`translate(-50%,-50%) scale(${s})`;
+}
+window.addEventListener('resize',scale);
+window.addEventListener('load',scale);
+let t=0;const iv=setInterval(()=>{scale();if(++t>15)clearInterval(iv)},80);
+
+let cur=0;
+const slides=document.querySelectorAll('.slide');
+const pb=document.getElementById('pb');
+const nb=document.getElementById('nb');
+const sc=document.getElementById('sc');
+const demoVideo = document.getElementById('demoVideo');
+
+function go(d){
+  slides[cur].classList.remove('active');
+  
+  // Pause video if we navigate away from Slide 4 (index 3)
+  if (cur === 3 && demoVideo) {
+    demoVideo.pause();
+  }
+
+  cur=Math.max(0,Math.min(slides.length-1,cur+d));
+  slides[cur].classList.add('active');
+  sc.textContent=`Slide ${cur+1} of ${slides.length}`;
+  pb.disabled=cur===0;
+  nb.disabled=cur===slides.length-1;
+
+  // Play video immediately if Slide 4 (index 3) becomes active
+  if (cur === 3 && demoVideo) {
+    demoVideo.currentTime = 0;
+    demoVideo.play().catch(error => {
+      console.log('Video autoplay interrupted or blocked.', error);
+    });
+  }
+}
+
+pb.disabled=true;
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(1)}
+  if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}
+});
+</script>
+</body>
+</html>
